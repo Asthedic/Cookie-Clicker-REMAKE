@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Empire - Restored Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kavoon&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&display=swap');
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Kavoon', cursive;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+        }
+
+        .striped-bg {
+            background: repeating-linear-gradient(90deg, #103c54, #103c54 40px, #0d3146 40px, #0d3146 80px);
+            position: relative;
+        }
+
+        .striped-bg::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wood-border-x {
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-image: url('https://file.garden/aW6kqqIUQzzTckpX/Screenshot%20from%202026-01-30%2017-48-51.png') 40 stretch;
+            box-shadow: inset 0 0 10px #000;
+        }
+
+        .wood-border-y {
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-image: url('https://file.garden/aW6kqqIUQzzTckpX/Screenshot%20from%202026-01-30%2017-48-51.png') 40 stretch;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+        }
+
+        .game-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: row;
+        }
+
+        .pixel-font {
+            font-family: 'Roboto Condensed', sans-serif;
+            text-transform: uppercase;
+        }
+
+        #milk-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%; 
+            z-index: 2;
+            transition: height 60s linear; 
+            pointer-events: none;
+        }
+
+        .milk-body {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .milk-waves {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            width: 100%;
+            height: 40px;
+        }
+
+        .parallax > use {
+            animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite;
+        }
+        .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; }
+        .parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; }
+        .parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; }
+        .parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 20s; }
+
+        @keyframes move-forever {
+            0% { transform: translate3d(-90px,0,0); }
+            100% { transform: translate3d(85px,0,0); }
+        }
+
+        .milk-aura {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: pulseAura 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseAura {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.1); opacity: 0.6; }
+        }
+
+        #cookie-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 420px;
+            background: rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .cookie-rotation-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            animation: slowSpin 25s linear infinite;
+            width: 400px;
+            height: 400px;
+        }
+
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        #main-cookie {
+            width: 240px;
+            height: 240px;
+            object-fit: contain;
+            cursor: pointer;
+            filter: drop-shadow(0 0 40px rgba(0,0,0,0.9));
+            transition: transform 0.05s ease-out;
+            position: relative;
+            z-index: 100;
+        }
+
+        #main-cookie:active { 
+            transform: scale(0.92); 
+        }
+
+        .floating-text {
+            position: absolute;
+            pointer-events: none;
+            font-weight: bold;
+            color: #fff;
+            font-size: 2.5rem;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.8);
+            z-index: 3000;
+            animation: floatUpAndFade 1s cubic-bezier(0, 0.5, 0.5, 1) forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes floatUpAndFade {
+            0% { transform: translateY(0) scale(0.4); opacity: 0; }
+            20% { transform: translateY(-30px) scale(1.3); opacity: 1; }
+            100% { transform: translateY(-180px) scale(0.6); opacity: 0; }
+        }
+
+        .sidebar {
+            background: rgba(0, 0, 0, 0.9);
+            width: 350px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .upgrade-card {
+            background: linear-gradient(to bottom, #444, #111);
+            border-bottom: 1px solid #000;
+            min-height: 80px; 
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            cursor: pointer;
+            transition: background 0.1s, filter 0.2s;
+        }
+
+        .upgrade-card:hover:not(.disabled) {
+            background: linear-gradient(to bottom, #555, #222);
+        }
+
+        .upgrade-card.disabled { 
+            filter: grayscale(1) brightness(0.4); 
+            cursor: default; 
+        }
+
+        .upgrade-count {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 24px;
+            color: rgba(255,255,255,0.1);
+            font-weight: 900;
+            position: absolute; right: 10px; bottom: 0px;
+        }
+
+        .stat-bar { background: rgba(0,0,0,0.85); padding: 15px; width: 100%; text-align: center; z-index: 5; }
+
+        #bakery-name { background: transparent; border: none; color: #fff; text-align: center; outline: none; font-size: 1.2rem; width: 100%; font-family: 'Kavoon'; }
+
+        .center-panel { flex: 1; display: flex; flex-direction: column; position: relative; }
+
+        .news-section { background: rgba(0,0,0,0.95); padding: 10px; text-align: center; font-size: 0.85rem; font-style: italic; color: #ccc; height: 50px; display: flex; align-items: center; justify-content: center; }
+
+        .panel-hidden { display: none !important; }
+        
+        .control-btn {
+            background: #3d2b1f;
+            border: 4px solid transparent;
+            border-image: url('https://file.garden/aW6kqqIUQzzTckpX/Screenshot%20from%202026-01-30%2017-48-51.png') 30 stretch;
+            color: #fff;
+            padding: 4px 12px;
+            font-size: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: transform 0.1s;
+        }
+        .control-btn:active { transform: scale(0.95); }
+
+        .sell-toggle { 
+            display: flex; background: #000; border: 2px solid #333; margin: 10px; border-radius: 4px; overflow: hidden;
+        }
+        .sell-toggle button { 
+            flex: 1; padding: 6px; font-size: 10px; font-weight: bold; color: #666; background: transparent; border: none; cursor: pointer;
+        }
+        .sell-toggle .active { 
+            background: #444; color: #fff; 
+        }
+
+        #game-tooltip {
+            position: fixed; pointer-events: none; background: #111; border: 2px solid #444; color: #fff;
+            padding: 10px; font-family: 'Roboto Condensed', sans-serif; font-size: 12px; z-index: 100000;
+            max-width: 250px; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+        }
+
+        .achievement-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 8px;
+            overflow-y: auto;
+            flex: 1;
+            padding: 10px;
+        }
+        .achievement-box {
+            width: 40px; height: 40px; background: #222; border: 2px solid #444; 
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+            opacity: 0.3; filter: grayscale(1);
+        }
+        .achievement-box.unlocked {
+            opacity: 1; filter: grayscale(0); border-color: gold; box-shadow: 0 0 5px gold;
+        }
+
+        /* ACHIEVEMENT NOTIFICATION */
+        #ach-notification-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .ach-pop {
+            background: rgba(20, 20, 20, 0.95);
+            border: 3px solid #b8860b;
+            padding: 12px;
+            width: 280px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.8);
+            transform: translateX(120%);
+            animation: achSlideIn 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards,
+                       achSlideOut 0.5s ease-in 4.5s forwards;
+            pointer-events: auto;
+        }
+        @keyframes achSlideIn { to { transform: translateX(0); } }
+        @keyframes achSlideOut { to { transform: translateX(120%); } }
+
+        /* MODAL FOR CODES */
+        #code-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100001;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-content {
+            background: #222; border: 4px solid transparent;
+            border-image: url('https://file.garden/aW6kqqIUQzzTckpX/Screenshot%20from%202026-01-30%2017-48-51.png') 30 stretch;
+            padding: 20px; width: 100%; max-width: 500px;
+        }
+
+        #win-screen {
+            position: fixed; inset: 0; background: radial-gradient(circle, #ffd700, #b8860b);
+            z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #000; text-align: center; display: none;
+        }
+
+        #shop-list {
+            overflow-y: scroll;
+            scrollbar-width: thin;
+            scrollbar-color: #333 #111;
+            flex: 1;
+        }
+
+        .golden-cookie {
+            position: absolute;
+            width: 96px;
+            height: 96px;
+            cursor: pointer;
+            z-index: 5000;
+            filter: drop-shadow(0 0 20px gold) brightness(1.2) sepia(1) saturate(5);
+            animation: goldenFloat 15s linear forwards, goldenPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes goldenFloat {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(100px, -50px) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes goldenPulse {
+            0%, 100% { scale: 1; }
+            50% { scale: 1.1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-tooltip"></div>
+    <div id="ach-notification-container"></div>
+
+    <!-- SAVE/LOAD MODAL -->
+    <div id="code-modal">
+        <div class="modal-content">
+            <h2 id="modal-title" class="text-xl text-yellow-500 mb-2">Save Code</h2>
+            <p id="modal-desc" class="text-xs text-gray-400 mb-4">Copy this code to save your progress!</p>
+            <textarea id="code-area" class="w-full h-32 bg-black text-green-500 p-2 text-[10px] outline-none border border-gray-700 font-mono mb-4"></textarea>
+            <div class="flex gap-2">
+                <button id="modal-action-btn" class="control-btn flex-1">COPY</button>
+                <button id="modal-close-btn" class="control-btn flex-1">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-screen">
+        <h1 class="text-6xl mb-4">YOU BEAT THE UNIVERSE!</h1>
+        <p class="text-2xl">You've reached a Googolplex of cookies.</p>
+        <p class="mt-4">The cosmos is now just one giant biscuit.</p>
+        <button onclick="location.reload()" class="control-btn mt-8 p-6 text-xl">ASCEND & RESTART</button>
+    </div>
+
+    <div class="game-container striped-bg">
+        
+        <div id="cookie-container" class="wood-border-x">
+            <div class="absolute top-4 flex gap-2 z-[100]">
+                <button id="music-toggle" class="control-btn">🔊 ON</button>
+                <button id="save-btn" class="control-btn">💾 SAVE</button>
+                <button id="load-btn" class="control-btn">📥 LOAD</button>
+                <button id="ach-toggle" class="control-btn">🏆 ACH</button>
+            </div>
+
+            <div id="milk-container">
+                <svg class="milk-waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+                    <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+                    <g class="parallax">
+                        <use href="#gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.7" />
+                        <use href="#gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.5)" />
+                        <use href="#gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.3)" />
+                        <use href="#gentle-wave" x="48" y="7" fill="#fff" />
+                    </g>
+                </svg>
+                <div class="milk-body"></div>
+            </div>
+            
+            <div class="stat-bar wood-border-y mt-20">
+                <input type="text" id="bakery-name" value="The Hyper Bakery">
+                <div class="pixel-font text-3xl mt-1 text-white" id="cookie-count">0 cookies</div>
+                <div class="text-xs font-bold text-yellow-500" id="cps-display">per second: 0</div>
+                <div class="text-[10px] text-blue-400 mt-1 uppercase" id="click-power-display">click power: 1</div>
+            </div>
+            
+            <div class="relative flex items-center justify-center flex-1 w-full overflow-hidden">
+                <div class="milk-aura"></div>
+                <div class="cookie-rotation-wrapper" id="rotation-ring">
+                    <img id="main-cookie" src="https://file.garden/aW6kqqIUQzzTckpX/download__42_-removebg-preview.png" alt="Cookie">
+                </div>
+            </div>
+        </div>
+
+        <div class="center-panel">
+            <div class="news-section wood-border-y">
+                <span id="news-ticker">"The cookie shortage has been resolved by hiring more grandmas."</span>
+            </div>
+            <div class="flex-1" id="visual-display"></div>
+
+            <div id="ach-panel" class="achievement-overlay panel-hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl text-yellow-500">Achievements (<span id="unlocked-count">0</span>/672)</h2>
+                    <button id="close-ach" class="control-btn">CLOSE ×</button>
+                </div>
+                <div id="ach-grid" class="achievement-grid"></div>
+            </div>
+        </div>
+
+        <div class="sidebar wood-border-x">
+            <div class="store-header wood-border-y bg-black p-2 text-center">
+                <h3 class="pixel-font text-xl text-white">Store</h3>
+                <div class="sell-toggle">
+                    <button id="buy-mode-btn" class="active">BUY</button>
+                    <button id="sell-mode-btn">SELL</button>
+                </div>
+            </div>
+            <div id="shop-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const GOOGOLPLEX = 1e308; 
+
+        let state = {
+            cookies: 0,
+            totalBaked: 0,
+            totalClicks: 0,
+            cps: 0,
+            lastTick: Date.now(),
+            sellMode: false,
+            musicOn: true,
+            unlockedAchievements: [],
+            soldItems: {} 
+        };
+
+        const bgMusic = new Audio('https://file.garden/aW6kqqIUQzzTckpX/grandmapocalypse.mp3');
+        bgMusic.loop = true;
+        bgMusic.volume = 0.3;
+
+        const clickSound = new Audio('https://file.garden/aW6kqqIUQzzTckpX/mixkit-fast-double-click-on-mouse-275.wav');
+        const purchaseSound = new Audio('https://file.garden/aW6kqqIUQzzTckpX/y6nvvraxnb-purchase-sfx-7.mp3');
+        const goldenSound = new Audio('https://file.garden/aW6kqqIUQzzTckpX/y6nvvraxnb-purchase-sfx-7.mp3'); 
+        const achSound = new Audio('https://file.garden/aW6kqqIUQzzTckpX/mixkit-positive-notification-951.wav');
+
+        function playSfx(audio) {
+            const clone = audio.cloneNode();
+            clone.volume = 0.4;
+            clone.play().catch(() => {});
+        }
+
+        const ITEMS = [
+            { id: 'cursor', name: 'Cursor', basePrice: 15, baseCps: 0.1, icon: '👆', desc: 'Clicks for you!' },
+            { id: 'grandma', name: 'Grandma', basePrice: 100, baseCps: 1, icon: '👵', desc: 'Bakes with love.' },
+            { id: 'farm', name: 'Farm', basePrice: 1100, baseCps: 8, icon: '🌾', desc: 'Grows cookie seeds.' },
+            { id: 'mine', name: 'Mine', basePrice: 12000, baseCps: 47, icon: '⛏️', desc: 'Mines dough.' },
+            { id: 'factory', name: 'Factory', basePrice: 130000, baseCps: 260, icon: '🏭', desc: 'Mass production.' },
+            { id: 'bank', name: 'Bank', basePrice: 1400000, baseCps: 1400, icon: '🏛️', desc: 'Cookie interest.' },
+            { id: 'temple', name: 'Temple', basePrice: 20000000, baseCps: 7800, icon: '⛩️', desc: 'Worship the dough.' },
+            { id: 'wizard', name: 'Wizard Tower', basePrice: 330000000, baseCps: 44000, icon: '🧙', desc: 'Cookie magic.' },
+            { id: 'shipment', name: 'Shipment', basePrice: 5100000000, baseCps: 260000, icon: '🚀', desc: 'Space dough.' },
+            { id: 'alchemy', name: 'Alchemy Lab', basePrice: 75000000000, baseCps: 1600000, icon: '⚗️', desc: 'Transmutation.' },
+            { id: 'portal', name: 'Portal', basePrice: 1000000000000, baseCps: 10000000, icon: '🌀', desc: 'Other dimensions.' },
+            { id: 'timemachine', name: 'Time Machine', basePrice: 14000000000000, baseCps: 65000000, icon: '⏳', desc: 'Future cookies.' },
+            { id: 'antimatter', name: 'Antimatter Condenser', basePrice: 170000000000000, baseCps: 430000000, icon: '⚛️', desc: 'Pure energy.' },
+            { id: 'prism', name: 'Prism', basePrice: 2100000000000000, baseCps: 2900000000, icon: '💎', desc: 'Light to cookie.' },
+            { id: 'chancemaker', name: 'Chancemaker', basePrice: 26000000000000000, baseCps: 21000000000, icon: '🍀', desc: 'Luck based baking.' },
+            { id: 'fractal', name: 'Fractal Engine', basePrice: 310000000000000000, baseCps: 150000000000, icon: '🌀', desc: 'Cookies from cookies.' },
+            { id: 'javascript', name: 'Javascript Console', basePrice: 7100000000000000000, baseCps: 1100000000000, icon: '💻', desc: 'Code them in.' },
+            { id: 'idleverse', name: 'Idleverse', basePrice: 120000000000000000000, baseCps: 8300000000000, icon: '🌌', desc: 'Infinite idleness.' },
+            { id: 'cortex', name: 'Cortex Baker', basePrice: 1900000000000000000000, baseCps: 64000000000000, icon: '🧠', desc: 'Brain power.' },
+            { id: 'you', name: 'You', basePrice: 54000000000000000000000, baseCps: 510000000000000, icon: '👤', desc: 'Wait, it was me?' },
+            { id: 'multiverse', name: 'Multiverse Engine', basePrice: 1e26, baseCps: 4e15, icon: '🌈', desc: 'Cookies from all timelines.' },
+            { id: 'darkmatter', name: 'Dark Matter Pit', basePrice: 1e28, baseCps: 3e16, icon: '🌑', desc: 'Unseen cookie density.' },
+            { id: 'stringtheory', name: 'String Oven', basePrice: 1e30, baseCps: 2e17, icon: '🎻', desc: 'Vibrating the dough.' },
+            { id: 'galacticcore', name: 'Galactic Core', basePrice: 1e32, baseCps: 1e18, icon: '🌟', desc: 'The heart of space baking.' },
+            { id: 'simulation', name: 'The Simulation', basePrice: 1e34, baseCps: 9e18, icon: '🔌', desc: 'Are we even real?' },
+            { id: 'nanobots', name: 'Nanobots', basePrice: 1e36, baseCps: 7e19, icon: '🤖', desc: 'Molecular baking.' },
+            { id: 'dimension_x', name: 'Dimension X', basePrice: 1e38, baseCps: 6e20, icon: '👽', desc: 'Forbidden cookies.' },
+            { id: 'thoughtform', name: 'Thought Form', basePrice: 1e40, baseCps: 5e21, icon: '💭', desc: 'Cookies from ideas.' },
+            { id: 'realitywarp', name: 'Reality Warper', basePrice: 1e42, baseCps: 4e22, icon: '🌀', desc: 'Cookies are the law.' },
+            { id: 'omega_point', name: 'Omega Point', basePrice: 1e44, baseCps: 3e23, icon: '🔱', desc: 'The end of evolution.' },
+            { id: 'singularity', name: 'Singularity', basePrice: 1e46, baseCps: 2e24, icon: '⚫', desc: 'Infinite mass.' },
+            { id: 'deity', name: 'Cookie Deity', basePrice: 1e48, baseCps: 1e25, icon: '😇', desc: 'Divine intervention.' },
+            { id: 'paradox', name: 'Time Paradox', basePrice: 1e50, baseCps: 9e25, icon: '♾️', desc: 'Always been cookies.' },
+            { id: 'the_all', name: 'The All-Cookie', basePrice: 1e55, baseCps: 1e27, icon: '📀', desc: 'Absolute completion.' }
+        ].map(i => ({...i, count: 0}));
+
+        const ACHIEVEMENTS = [];
+        let achIdCounter = 1;
+
+        // 1. COOKIE MILESTONES
+        for(let i=0; i<120; i++) {
+            const power = i + 1;
+            const val = Math.pow(10, power);
+            ACHIEVEMENTS.push({
+                id: achIdCounter++, name: `Cookie Master Tier ${i+1}`, type: 'bake', value: val, icon: '🍪', desc: `Bake ${val.toLocaleString()} cookies total.`
+            });
+        }
+
+        // 2. CLICK MILESTONES
+        const clickTiers = [1, 10, 50, 100, 500, 1000, 5000, 10000, 25000, 50000];
+        for(let i=11; i<=42; i++) clickTiers.push(clickTiers[clickTiers.length-1] * 2);
+        clickTiers.forEach((tier, idx) => {
+            ACHIEVEMENTS.push({
+                id: achIdCounter++, name: `Click Frenzy Tier ${idx+1}`, type: 'click', value: tier, icon: '👆', desc: `Click the big cookie ${tier.toLocaleString()} times.`
+            });
+        });
+
+        // 3. BUILDING MILESTONES
+        const ownTiers = [1, 5, 10, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500];
+        const sellTiers = [1, 50];
+        ITEMS.forEach(item => {
+            ownTiers.forEach(tier => {
+                ACHIEVEMENTS.push({
+                    id: achIdCounter++, name: `${item.name} Owner ${tier}`, type: 'own', itemId: item.id, value: tier, icon: item.icon, desc: `Own ${tier} ${item.name}s.`
+                });
+            });
+            sellTiers.forEach(tier => {
+                ACHIEVEMENTS.push({
+                    id: achIdCounter++, name: `${item.name} Liquidator ${tier}`, type: 'sell', itemId: item.id, value: tier, icon: '💸', desc: `Sell ${tier} ${item.name}s.`
+                });
+            });
+        });
+
+        const tooltip = document.getElementById('game-tooltip');
+        function showTooltip(e, content) {
+            tooltip.innerHTML = content;
+            tooltip.style.display = 'block';
+            tooltip.style.left = (e.clientX + 15) + 'px';
+            tooltip.style.top = (e.clientY + 15) + 'px';
+        }
+
+        function getPrice(item) {
+            return Math.floor(item.basePrice * Math.pow(1.15, item.count));
+        }
+
+        function calculateCps() {
+            state.cps = ITEMS.reduce((a, b) => a + (b.count * b.baseCps), 0);
+        }
+
+        function spawnGoldenCookie() {
+            const cookie = document.createElement('img');
+            cookie.src = 'https://file.garden/aW6kqqIUQzzTckpX/download__42_-removebg-preview.png';
+            cookie.className = 'golden-cookie';
+            const panel = document.querySelector('.center-panel');
+            const rect = panel.getBoundingClientRect();
+            cookie.style.left = Math.random() * (rect.width - 100) + rect.left + 'px';
+            cookie.style.top = Math.random() * (rect.height - 100) + rect.top + 'px';
+
+            cookie.onclick = (e) => {
+                const bankBonus = Math.max(7, state.cookies * 0.15);
+                const cpsBonus = state.cps * 900;
+                const totalBonus = Math.floor(bankBonus + cpsBonus);
+                state.cookies += totalBonus;
+                state.totalBaked += totalBonus;
+                playSfx(goldenSound);
+                createFloatingText(e.clientX, e.clientY, `Lucky! +${totalBonus.toLocaleString()}`);
+                cookie.remove();
+                updateDisplay();
+                scheduleGoldenCookie();
+            };
+
+            document.body.appendChild(cookie);
+            setTimeout(() => { if(cookie.parentElement) { cookie.remove(); scheduleGoldenCookie(); } }, 15000);
+        }
+
+        function scheduleGoldenCookie() {
+            const delay = (60 + Math.random() * 60) * 1000; 
+            setTimeout(spawnGoldenCookie, delay);
+        }
+
+        // Cache for DOM elements to prevent flickering/performance drops
+        const cardElements = {};
+
+        function renderShop() {
+            const shop = document.getElementById('shop-list');
+            shop.innerHTML = '';
+            ITEMS.forEach((item, index) => {
+                const price = getPrice(item);
+                const canAfford = state.cookies >= price;
+                const canSell = item.count > 0;
+                const isDisabled = state.sellMode ? !canSell : !canAfford;
+                
+                const card = document.createElement('div');
+                card.id = `item-card-${item.id}`;
+                card.className = `upgrade-card ${isDisabled ? 'disabled' : ''}`;
+                card.onmousedown = () => {
+                    if (!state.sellMode) {
+                        if (state.cookies >= price) {
+                            state.cookies -= price;
+                            item.count++;
+                            playSfx(purchaseSound);
+                        }
+                    } else {
+                        if (item.count > 0) {
+                            state.cookies += Math.floor(price * 0.5);
+                            item.count--;
+                            if (!state.soldItems[item.id]) state.soldItems[item.id] = 0;
+                            state.soldItems[item.id]++;
+                            playSfx(purchaseSound);
+                        }
+                    }
+                    calculateCps();
+                    updateDisplay();
+                    checkAchievements();
+                };
+                card.onmouseenter = (e) => showTooltip(e, `<b>${item.name}</b><br>${item.desc}<br>Yield: +${item.baseCps.toLocaleString()} cps`);
+                card.onmousemove = (e) => { tooltip.style.left = (e.clientX + 15) + 'px'; tooltip.style.top = (e.clientY + 15) + 'px'; };
+                card.onmouseleave = () => tooltip.style.display = 'none';
+                card.innerHTML = `<div class="text-3xl mr-3">${item.icon}</div><div class="flex-1"><div class="text-xs font-bold">${item.name}</div><div class="text-[10px] text-yellow-500">${state.sellMode ? 'SELL: ' : 'COST: '}${price.toLocaleString()}</div></div><div class="upgrade-count" id="count-${item.id}">${item.count}</div>`;
+                shop.appendChild(card);
+                cardElements[item.id] = card;
+            });
+        }
+
+        function updateShopStates() {
+            ITEMS.forEach(item => {
+                const card = cardElements[item.id];
+                if (!card) return;
+                const price = getPrice(item);
+                const canAfford = state.cookies >= price;
+                const canSell = item.count > 0;
+                const isDisabled = state.sellMode ? !canSell : !canAfford;
+                
+                if (isDisabled) {
+                    card.classList.add('disabled');
+                } else {
+                    card.classList.remove('disabled');
+                }
+
+                const countEl = document.getElementById(`count-${item.id}`);
+                if (countEl) countEl.innerText = item.count;
+                
+                // Update cost display in case price changed
+                const priceEl = card.querySelector('.text-yellow-500');
+                if (priceEl) priceEl.innerText = `${state.sellMode ? 'SELL: ' : 'COST: '}${price.toLocaleString()}`;
+            });
+        }
+
+        function notifyAchievement(ach) {
+            const container = document.getElementById('ach-notification-container');
+            const pop = document.createElement('div');
+            pop.className = 'ach-pop';
+            pop.innerHTML = `
+                <div class="text-3xl">${ach.icon}</div>
+                <div>
+                    <div class="text-[10px] text-yellow-500 uppercase font-bold">Achievement Unlocked!</div>
+                    <div class="text-sm font-bold text-white">${ach.name}</div>
+                    <div class="text-[9px] text-gray-400 leading-tight">${ach.desc}</div>
+                </div>
+            `;
+            container.appendChild(pop);
+            playSfx(achSound);
+            setTimeout(() => pop.remove(), 5500);
+        }
+
+        function checkAchievements() {
+            const unlockedSet = new Set(state.unlockedAchievements);
+            ACHIEVEMENTS.forEach(ach => {
+                if (unlockedSet.has(ach.id)) return;
+                let passed = false;
+                if (ach.type === 'bake') { if (state.totalBaked >= ach.value) passed = true; } 
+                else if (ach.type === 'click') { if (state.totalClicks >= ach.value) passed = true; }
+                else if (ach.type === 'own') { const item = ITEMS.find(i => i.id === ach.itemId); if (item && item.count >= ach.value) passed = true; }
+                else if (ach.type === 'sell') { const soldAmount = state.soldItems[ach.itemId] || 0; if (soldAmount >= ach.value) passed = true; }
+
+                if (passed) {
+                    state.unlockedAchievements.push(ach.id);
+                    notifyAchievement(ach);
+                }
+            });
+            document.getElementById('unlocked-count').innerText = state.unlockedAchievements.length;
+        }
+
+        function updateDisplay() {
+            if (state.totalBaked >= GOOGOLPLEX) document.getElementById('win-screen').style.display = 'flex';
+            document.getElementById('cookie-count').innerText = `${Math.floor(state.cookies).toLocaleString()} cookies`;
+            document.getElementById('cps-display').innerText = `per second: ${state.cps.toLocaleString()}`;
+            document.getElementById('click-power-display').innerText = `click power: ${Math.floor(1 + (ITEMS[0].count * 0.5))}`;
+            const milk = document.getElementById('milk-container');
+            const perc = Math.min((state.totalBaked / 1000000) * 100, 95);
+            milk.style.height = `${perc}%`;
+            
+            // Re-check shop availability every time display updates
+            updateShopStates();
+        }
+
+        function createFloatingText(x, y, text) {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.style.left = `${x}px`; el.style.top = `${y}px`; el.innerText = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        // SAVE/LOAD CODE SYSTEM
+        const modal = document.getElementById('code-modal');
+        const codeArea = document.getElementById('code-area');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalBtn = document.getElementById('modal-action-btn');
+
+        function openModal(title, desc, btnText, isLoad) {
+            modalTitle.innerText = title;
+            modalDesc.innerText = desc;
+            modalBtn.innerText = btnText;
+            codeArea.value = isLoad ? "" : btoa(JSON.stringify({
+                state: state,
+                itemCounts: ITEMS.map(i => i.count),
+                bakeryName: document.getElementById('bakery-name').value
+            }));
+            codeArea.readOnly = !isLoad;
+            modal.style.display = 'flex';
+            
+            modalBtn.onclick = () => {
+                if (isLoad) {
+                    try {
+                        const data = JSON.parse(atob(codeArea.value));
+                        state = { ...state, ...data.state };
+                        if(!state.soldItems) state.soldItems = {};
+                        data.itemCounts.forEach((count, i) => { if(ITEMS[i]) ITEMS[i].count = count; });
+                        document.getElementById('bakery-name').value = data.bakeryName || "The Hyper Bakery";
+                        calculateCps();
+                        updateDisplay();
+                        checkAchievements();
+                        modal.style.display = 'none';
+                    } catch(e) {
+                        alert("Invalid Save Code!");
+                    }
+                } else {
+                    codeArea.select();
+                    document.execCommand('copy');
+                    modalBtn.innerText = "COPIED!";
+                }
+            };
+        }
+
+        document.getElementById('modal-close-btn').onclick = () => modal.style.display = 'none';
+        document.getElementById('save-btn').onclick = () => openModal("Export Save", "Copy this code to your clipboard!", "COPY CODE", false);
+        document.getElementById('load-btn').onclick = () => openModal("Import Save", "Paste your save code below:", "LOAD GAME", true);
+
+        function gameLoop() {
+            const now = Date.now();
+            const delta = (now - state.lastTick) / 1000;
+            state.lastTick = now;
+            if (state.cps > 0) {
+                state.cookies += state.cps * delta;
+                state.totalBaked += state.cps * delta;
+                updateDisplay();
+                checkAchievements();
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = () => {
+            document.getElementById('main-cookie').onclick = (e) => {
+                const power = 1 + (ITEMS[0].count * 0.5);
+                state.cookies += power;
+                state.totalBaked += power;
+                state.totalClicks++;
+                playSfx(clickSound);
+                createFloatingText(e.clientX, e.clientY, `+${Math.floor(power)}`);
+                updateDisplay();
+                checkAchievements();
+            };
+            document.getElementById('music-toggle').onclick = () => {
+                state.musicOn = !state.musicOn;
+                state.musicOn ? bgMusic.play() : bgMusic.pause();
+                document.getElementById('music-toggle').innerText = state.musicOn ? '🔊 ON' : '🔇 OFF';
+            };
+            document.getElementById('buy-mode-btn').onclick = () => { 
+                state.sellMode = false; 
+                document.getElementById('buy-mode-btn').classList.add('active'); 
+                document.getElementById('sell-mode-btn').classList.remove('active'); 
+                updateShopStates(); 
+            };
+            document.getElementById('sell-mode-btn').onclick = () => { 
+                state.sellMode = true; 
+                document.getElementById('sell-mode-btn').classList.add('active'); 
+                document.getElementById('buy-mode-btn').classList.remove('active'); 
+                updateShopStates(); 
+            };
+            document.getElementById('ach-toggle').onclick = () => { document.getElementById('ach-panel').classList.remove('panel-hidden'); renderAchievements(); };
+            document.getElementById('close-ach').onclick = () => document.getElementById('ach-panel').classList.add('panel-hidden');
+            
+            function renderAchievements() {
+                const grid = document.getElementById('ach-grid');
+                grid.innerHTML = '';
+                const unlockedSet = new Set(state.unlockedAchievements);
+                ACHIEVEMENTS.forEach(ach => {
+                    const isUnlocked = unlockedSet.has(ach.id);
+                    const box = document.createElement('div');
+                    box.className = `achievement-box ${isUnlocked ? 'unlocked' : ''}`;
+                    box.innerHTML = isUnlocked ? ach.icon : '?';
+                    box.onmouseenter = (e) => showTooltip(e, isUnlocked ? `<b>${ach.name}</b><br>${ach.desc}` : `<b>Locked</b><br>${ach.desc}`);
+                    box.onmouseleave = () => tooltip.style.display = 'none';
+                    grid.appendChild(box);
+                });
+            }
+
+            renderShop();
+            gameLoop();
+            scheduleGoldenCookie(); 
+        };
+    </script>
+</body>
+</html>
